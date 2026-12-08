@@ -10,9 +10,9 @@ if (file_exists(__DIR__ . '/../conn.php')) {
 }
 
 $db_server = defined('DB_SERVER') ? DB_SERVER : 'localhost';
-$db_user   = defined('DB_USERNAME') ? DB_USERNAME : 'dream1';
-$db_pass   = defined('DB_PASSWORD') ? DB_PASSWORD : 'dream1';
-$db_name   = defined('DB_NAME') ? DB_NAME : 'dream1';
+$db_user   = defined('DB_USERNAME') ? DB_USERNAME : 'shreewin-user';
+$db_pass   = defined('DB_PASSWORD') ? DB_PASSWORD : '68e70840876a88';
+$db_name   = defined('DB_NAME') ? DB_NAME : 'shreewin-user';
 
 if (!defined('PDO_DB_SERVER')) define('PDO_DB_SERVER', $db_server);
 if (!defined('PDO_DB_USERNAME')) define('PDO_DB_USERNAME', $db_user);

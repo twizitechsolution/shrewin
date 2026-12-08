@@ -15,11 +15,11 @@ date_default_timezone_set('Asia/Kolkata');
 
 define('DB_SERVER', 'localhost');
 
-define('DB_USERNAME', 'dream1');
+define('DB_USERNAME', 'shreewin-user');
 
-define('DB_PASSWORD', 'dream1');
+define('DB_PASSWORD', '68e70840876a88');
 
-define('DB_NAME', 'dream1');
+define('DB_NAME', 'shreewin-user');
 
 
 

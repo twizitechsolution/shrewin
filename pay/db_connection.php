@@ -3,9 +3,9 @@
 
 // Database configuration
 $host = 'localhost'; 
-$db_name = 'dream1';
-$db_user = 'dream1';
-$db_pass = 'dream1';
+$db_name = 'shreewin-user';
+$db_user = 'shreewin-user';
+$db_pass = '68e70840876a88';
 
 // Create connection
 $conn = new mysqli($host, $db_user, $db_pass, $db_name);
