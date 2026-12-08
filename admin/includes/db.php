@@ -1,0 +1,41 @@
+<?php
+// Prevent direct access
+if (!defined('SECURE_ACCESS')) {
+    define('SECURE_ACCESS', true);
+}
+
+// Inherit configuration from admin/conn.php if available
+if (file_exists(__DIR__ . '/../conn.php')) {
+    require_once __DIR__ . '/../conn.php';
+}
+
+$db_server = defined('DB_SERVER') ? DB_SERVER : 'localhost';
+$db_user   = defined('DB_USERNAME') ? DB_USERNAME : 'dream1';
+$db_pass   = defined('DB_PASSWORD') ? DB_PASSWORD : 'dream1';
+$db_name   = defined('DB_NAME') ? DB_NAME : 'dream1';
+
+if (!defined('PDO_DB_SERVER')) define('PDO_DB_SERVER', $db_server);
+if (!defined('PDO_DB_USERNAME')) define('PDO_DB_USERNAME', $db_user);
+if (!defined('PDO_DB_PASSWORD')) define('PDO_DB_PASSWORD', $db_pass);
+if (!defined('PDO_DB_NAME')) define('PDO_DB_NAME', $db_name);
+
+try {
+    $dsn = "mysql:host=" . PDO_DB_SERVER . ";dbname=" . PDO_DB_NAME . ";charset=utf8mb4";
+    $options = [
+        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES   => false,
+    ];
+    $pdo = new PDO($dsn, PDO_DB_USERNAME, PDO_DB_PASSWORD, $options);
+} catch (\PDOException $e) {
+    error_log("Database connection failed: " . $e->getMessage());
+    header('Content-Type: application/json');
+    echo json_encode(["status" => "error", "message" => "Database connection error. Please verify admin/includes/db.php credentials."]);
+    exit;
+}
+
+// Retain legacy mysqli connection for compatibility
+if (!isset($conn) || $conn === false) {
+    $conn = mysqli_connect(PDO_DB_SERVER, PDO_DB_USERNAME, PDO_DB_PASSWORD, PDO_DB_NAME);
+}
+?>

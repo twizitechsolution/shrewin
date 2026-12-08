@@ -1,0 +1,8 @@
+*.log
+debug_log*.txt
+notify_log.txt
+cronmaster.log
+*.zip
+sarkar.londongames.win
+.DS_Store
+Thumbs.db

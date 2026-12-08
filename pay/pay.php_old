@@ -1,0 +1,127 @@
+<?php
+
+include 'generate_signature.php';
+include 'db_connection.php';
+
+// Create log directory if it doesn't exist
+if (!file_exists('logs')) {
+    mkdir('logs', 0755, true);
+}
+
+// Initialize logging function
+function log_message($message) {
+    $logEntry = date('Y-m-d H:i:s')." - ".$message.PHP_EOL;
+    file_put_contents('logs/pay_deposit_'.date('Y-m-d').'.log', $logEntry, FILE_APPEND);
+    // Also output to console for immediate debugging
+    //echo $logEntry;
+}
+
+if ($_SERVER["REQUEST_METHOD"] == "GET") {
+    $amount = isset($_GET['amount']) ? trim($_GET['amount']) : '';
+    $userid = isset($_GET['uid']) ? trim($_GET['uid']) : '';
+    $tyid   = isset($_GET['tyid']) ? trim($_GET['tyid']) : '';
+
+    if (empty($userid) || empty($amount) || !is_numeric($amount)) {
+        header('Location: payment_status.php?status=closed');
+        exit();
+    }
+
+    // Sanitize inputs
+    $userid = $conn->real_escape_string($userid);
+    $amount = $conn->real_escape_string($amount);
+
+    $sql = "SELECT mobile, email FROM shonu_subjects WHERE id = '$userid'";
+    $result = $conn->query($sql);
+
+    if ($result->num_rows > 0) {
+        $row = $result->fetch_assoc();
+        $user_mobile = $row['mobile'];
+        $user_email = !empty($row['email']) ? $row['email'] : 'user@domain.com'; 
+    } else {
+        die('User not found');
+    }
+
+    $transactionNo = 'ORDER-2025' . time();
+    $method_name = 'Lpay';
+    $description = 'Deposit by Lpay';
+    $charge = '0';
+    $finalAmount = $amount;
+    $status = 'pending';
+    // // Set to your server's timezone (e.g., Asia/Kolkata)
+    // date_default_timezone_set('Asia/Kolkata'); 
+    
+    // $created_at = date('Y-m-d H:i:s');
+
+    $insertSql = "INSERT INTO thevani 
+        (shonu, balakedara, motta, dharavahi, mula, payid, ullekha, duravani, ekikrtapavati, dinankavannuracisi, madari, pavatiaidi, sthiti) 
+        VALUES 
+        (NULL, '$userid', '$amount', '$transactionNo', '$method_name', '$tyid', 'random_ref_id', '$user_mobile', '$user_email', '$created_at', 1004, 2, 0)";
+
+    if ($conn->query($insertSql) === TRUE) {
+        $deposit_id = $conn->insert_id; 
+    } else {
+        die('Error inserting deposit: ' . $conn->error);
+    }
+
+    $params = [
+        'orderNo' => $transactionNo,
+        'memberCode' => '174245815711813',
+        'passageInCode' => 'paystack002',
+        'orderAmount' => $amount,
+        'notifyurl' => 'https://drim1.com/pay/notify.php',
+        'callbackurl' => 'https://drim1.com/pay/callback.php',
+        'productName' => 'Deposit',
+        'datetime' => (string) round(microtime(true) * 1000),
+        'attach' => ''
+    ];
+
+    $signature = get_signature($params);
+    if ($signature) {
+        $params['sign'] = $signature;
+
+        $response = create_deposit($params);
+        echo  $response;
+
+        if ($response && isset($response['data']['orderurl'])) {
+            $orderUrl = $response['data']['orderurl'];
+
+            header("Location: $orderUrl");
+            exit();
+        } else {
+            die('Failed to create deposit or missing payment URL: ' . json_encode($response));
+        }
+    } else {
+        die('Failed to generate signature');
+    }
+} else {
+    echo "Invalid request method";
+}
+
+function create_deposit($params) {
+    $curl = curl_init();
+
+    curl_setopt_array($curl, array(
+        CURLOPT_URL => 'https://admin.tpaycloud.com/v1/inorder/addInOrder',
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_ENCODING => '',
+        CURLOPT_MAXREDIRS => 10,
+        CURLOPT_TIMEOUT => 10,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+        CURLOPT_CUSTOMREQUEST => 'POST',
+        CURLOPT_POSTFIELDS => json_encode($params),
+        CURLOPT_HTTPHEADER => array('Content-Type: application/json'),
+    ));
+
+    $response = curl_exec($curl);
+
+    if (curl_errno($curl)) {
+        error_log('cURL error: ' . curl_error($curl));
+    }
+
+    curl_close($curl);
+
+    return json_decode($response, true);
+}
+
+?>

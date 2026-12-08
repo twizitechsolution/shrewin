@@ -1,0 +1,413 @@
+/* Shree.Win Dark Indigo / Purple / Gold Theme Override
+   Replicates https://www.shreewin4.com design language across all pre-login & post-login pages */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap');
+
+:root {
+  --f13b4d11-currentFontFamily: 'Roboto', 'Inter', sans-serif;
+  --main-color: #A39FED;
+  --main_gradient-color: linear-gradient(90deg, #A088FF 0%, #5C4FFD 100%);
+  --main_gradient-color2: linear-gradient(180deg, #A088FF 0%, #5C4FFD 100%);
+  --gold_gradient-color: linear-gradient(180deg, #FFCC25 0%, #FF8F0E 100%);
+  --gold_btn-shadow: 0 6px 30px rgba(220, 65, 22, .3), inset 0 4px 24px rgba(255, 232, 175, .5);
+  --main_btn-shadow: 0 6px 30px rgba(112, 58, 238, .4);
+  --light-main_gradient-color: var(--main_gradient-color);
+  --text_white: #fff;
+  --light-bg_white: #FFFFFF;
+  --light-main-color: var(--main-color);
+  --norm_red-color: #D23838;
+  --norm_green-color: #18B660;
+  --norm_secondary-color: #F5A036;
+  --norm_Purple-color: #B659FE;
+  --norm_bule-color: #5088D3;
+  --button_dis_color: #CCCEDC;
+  --norm_red_cancel-color: #FB5B5B;
+  --Secondary_red_color: #FD565C;
+  --Secondary_green_color: #40AD72;
+  --text_color_L1: #E3EFFF;
+  --text_color_L2: #92A8E3;
+  --text_color_L3: #6B63FF;
+  --text_color_L4: #FFFFFF;
+  --text_dark-color: #05012B;
+  --text_muted-color: #605D96;
+  --bg_color_L1: #1C1A3F;
+  --bg_color_L2: #2E2A6A;
+  --bg_color_L3: #3F3A95;
+  --darkBg: var(--bg_color_L2);
+  --Dividing-line_color: #374963;
+  --sheet_nva_color: #011341;
+  --sheet_detail_bg_color: var(--bg_color_L3);
+  --pop_bg-color: linear-gradient(180deg, #A088FF 0%, #5C4FFD 100%);
+  --icon1: rgba(163, 159, 237, .6);
+  --icon2: rgba(163, 159, 237, .3);
+  --tab1: #5C4FFD;
+  --tab2: #A088FF;
+  --van-sidebar-text-color: var(--main-color);
+  --van-picker-background: var(--bg_color_L2);
+  --van-picker-option-text-color: var(--text_color_L2);
+  --van-picker-confirm-action-color: var(--main-color);
+  --van-picker-cancel-action-color: var(--text_color_L2);
+  --van-checkbox-checked-icon-color: var(--main-color);
+  --van-checkbox-label-color: var(--text_color_L2);
+  --van-field-input-text-color: var(--text_color_L1);
+  --van-radio-checked-icon-color: var(--main-color);
+  --van-grid-item-content-background: var(--bg_color_L1);
+  --van-text-color: var(--text_color_L1);
+  --van-dialog-background: var(--bg_color_L2);
+  --van-circle-color: var(--main-color);
+  --van-circle-layer-color: var(--bg_color_L3);
+  --van-calendar-range-edge-background: var(--main-color);
+  --van-button-primary-background: var(--main_gradient-color);
+  --van-button-primary-border-color: var(--main-color);
+  --van-popup-background: var(--bg_color_L1);
+  --van-calendar-background: var(--bg_color_L1);
+  --van-radio-label-color: var(--text_color_L2);
+  --van-cell-background: var(--bg_color_L2);
+  --van-popover-light-background: var(--bg_color_L2);
+  --van-slider-active-background: var(--main-color);
+  --van-slider-inactive-background: var(--bg_color_L1);
+  --van-collapse-item-content-background: var(--bg_color_L1);
+  --van-action-sheet-item-background: var(--bg_color_L2);
+  --van-action-sheet-item-text-color: var(--text_color_L1);
+  --van-button-primary-color: var(--text_color_L4);
+  --van-dialog-has-title-message-text-color: var(--text_color_L2);
+  --van-calendar-selected-day-color: var(--main-color);
+  --van-calendar-selected-day-background: var(--bg_color_L2);
+}
+
+/* Global Shell & Typography */
+html, body {
+  background-color: #9195a3 !important;
+  font-family: 'Roboto', 'Inter', sans-serif !important;
+  color: var(--text_color_L1);
+}
+
+#app {
+  background-color: var(--bg_color_L1) !important;
+  color: var(--text_color_L1);
+  font-family: 'Roboto', 'Inter', sans-serif !important;
+  min-height: 100vh;
+}
+
+/* Navbar & Header */
+.navbar__content,
+.navbar-fixed,
+.top-nav,
+.header {
+  background-color: var(--bg_color_L1) !important;
+  color: var(--text_color_L1) !important;
+}
+
+/* Guest Login / Register Buttons on Home */
+.right .btn,
+.login-btn,
+.p8-home__guest .login {
+  background: var(--gold_gradient-color) !important;
+  color: var(--text_dark-color) !important;
+  box-shadow: var(--gold_btn-shadow) !important;
+  border: none !important;
+  font-weight: 700 !important;
+}
+
+.right .btn.register,
+.register-btn,
+.p8-home__guest .register {
+  background: var(--main_gradient-color2) !important;
+  color: var(--text_color_L4) !important;
+  box-shadow: var(--main_btn-shadow) !important;
+  border: none !important;
+  font-weight: 700 !important;
+}
+
+/* Notice Bar & Detail Pill */
+.noticeBar__container {
+  background: var(--bg_color_L2) !important;
+  color: var(--text_color_L1) !important;
+  border-radius: 999px;
+}
+
+.noticeBar__container .noticeBar__container-body-text,
+.noticeBar__container span {
+  color: var(--text_color_L1) !important;
+}
+
+.noticeBar__container button,
+.noticeBar__container .detail {
+  background: var(--main_gradient-color) !important;
+  color: #fff !important;
+  border: none !important;
+}
+
+/* Cards & Surfaces */
+.van-cell,
+.van-cell-group,
+.van-collapse-item__title,
+.van-dialog,
+.van-action-sheet {
+  background: var(--bg_color_L2) !important;
+  color: var(--text_color_L1) !important;
+}
+
+.van-cell::after,
+.van-hairline--bottom::after,
+.van-hairline--top::after {
+  border-color: var(--Dividing-line_color) !important;
+}
+
+.van-field__control {
+  color: var(--text_color_L1) !important;
+}
+
+.van-field__control::placeholder {
+  color: var(--text_muted-color) !important;
+}
+
+/* Bottom Tabbar */
+.tabbar__container {
+  background: var(--bg_color_L2) !important;
+  border-top: 1px solid rgba(163, 159, 237, 0.15) !important;
+  box-shadow: 0 -4px 20px rgba(5, 1, 43, 0.4) !important;
+}
+
+.tabbar__container-item {
+  color: var(--text_color_L2) !important;
+}
+
+.tabbar__container-item.active {
+  color: var(--main-color) !important;
+}
+
+/* Login / Register / Auth Pages */
+.login__container,
+.resgister__container,
+.forget__container {
+  background: var(--bg_color_L1) !important;
+  color: var(--text_color_L1) !important;
+}
+
+.login__container .login_container-tab,
+.resgister__container .register_container-tab {
+  background: var(--bg_color_L1) !important;
+  border-bottom-color: var(--Dividing-line_color) !important;
+}
+
+.login__container .tab.active,
+.resgister__container .tab.active {
+  color: var(--main-color) !important;
+  border-bottom-color: var(--main-color) !important;
+}
+
+.signIn__container-button button.active,
+.register__container-button button.active,
+.forget__container-button button.active {
+  background: var(--main_gradient-color) !important;
+  color: #fff !important;
+  box-shadow: var(--main_btn-shadow) !important;
+}
+
+/* Wallet, Deposit, Withdraw */
+.wallet-container-header,
+.rechargeh__container-head,
+.withdraw__container-head {
+  background: var(--main_gradient-color2) !important;
+  color: #fff !important;
+}
+
+.wallet-container-content,
+.rechargeh__container-content,
+.withdraw__container-content {
+  background: var(--bg_color_L1) !important;
+}
+
+.box-item,
+.rechargeh__container-content__item,
+.withdraw__container-content__item {
+  background: var(--bg_color_L2) !important;
+  color: var(--text_color_L1) !important;
+}
+
+/* Promotion / Agency */
+.promotion__container-header {
+  background: var(--main_gradient-color2) !important;
+  color: #fff !important;
+}
+
+.promotion__container-content,
+.promotion__container-data {
+  background: var(--bg_color_L2) !important;
+  color: var(--text_color_L1) !important;
+}
+
+/* WinGo / Lottery Game Screen */
+.WinGo__C,
+.K3__C,
+.FiveD__C {
+  background: var(--bg_color_L1) !important;
+  color: var(--text_color_L1) !important;
+}
+
+.Wallet__C {
+  background: var(--bg_color_L2) !important;
+  color: var(--text_color_L1) !important;
+}
+
+.Wallet__C-balance-l3 > div:first-child {
+  background: var(--gold_gradient-color) !important;
+  color: var(--text_dark-color) !important;
+}
+
+.Wallet__C-balance-l3 > div:last-child {
+  background: var(--main_gradient-color) !important;
+  color: #fff !important;
+}
+
+.GameList__C {
+  background: var(--bg_color_L2) !important;
+}
+
+.GameList__C-item.active {
+  background: var(--main_gradient-color2) !important;
+  color: #fff !important;
+}
+
+.TimeLeft__C {
+  background: var(--main_gradient-color2) !important;
+  color: #fff !important;
+}
+
+.Betting__C,
+.GameRecord__C,
+.MyGameRecord__C,
+.Trend__C {
+  background: var(--bg_color_L2) !important;
+  color: var(--text_color_L1) !important;
+}
+
+/* Account / Profile */
+.userInfo__container-setting-center,
+.userInfo__container-menu,
+.totalSavings__container,
+.financialServices__container {
+  background: var(--bg_color_L2) !important;
+  color: var(--text_color_L1) !important;
+}
+
+/* Scrollbar hiding for clean mobile look */
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  background: transparent;
+}
+
+/* ==========================================================================
+   Targeted Fixes for Remaining Red / White Artifacts Across All Pages
+   ========================================================================== */
+
+/* 1. Splash Screen (Replace red Champ Wars splash with Shree.Win dark indigo) */
+.start-page,
+.start_page,
+[class*="start-page"],
+[class*="startPage"] {
+  background: var(--bg_color_L1) url('/assets/shreewin/logo.png') no-repeat center center / 4.5rem auto !important;
+}
+.start-page img,
+.start_page img,
+[class*="start-page"] img,
+[class*="startPage"] img {
+  opacity: 0 !important;
+}
+
+/* 2. Guest Header Log in (Gold) & Register (Purple) */
+.login[data-v-3dc40049],
+.navbar__content-right .login,
+.right .login {
+  background: var(--gold_gradient-color) !important;
+  color: var(--text_dark-color) !important;
+  box-shadow: var(--gold_btn-shadow) !important;
+  border: none !important;
+  font-weight: 700 !important;
+}
+.register[data-v-3dc40049],
+.navbar__content-right .register,
+.right .register {
+  background: var(--main_gradient-color2) !important;
+  color: #FFFFFF !important;
+  box-shadow: var(--main_btn-shadow) !important;
+  border: none !important;
+  font-weight: 700 !important;
+}
+
+/* 3. Deposit & Withdraw Balance Cards (Replace red TotalAssetsBg with purple gradient) */
+.balanceAssets,
+[class*="balanceAssets"],
+.Recharge__container .balance,
+.Withdraw__container .balance {
+  background-image: var(--main_gradient-color2) !important;
+  background-color: var(--bg_color_L2) !important;
+  color: #FFFFFF !important;
+  border-radius: 0.26667rem !important;
+}
+.Recharge__box .forbidden_tip,
+.rechargeDetail__container-body .qrcodeCont .save_qrcode {
+  color: var(--main-color) !important;
+  border-color: var(--main-color) !important;
+}
+.c2cDetail__C .header.bgc1,
+.c2cDetail__C .header.bgc3 {
+  background-image: var(--main_gradient-color) !important;
+}
+
+/* 4. VIP Page White Stat Cards & Contrast Fix */
+.vip-content-empirical > div,
+.vip-content-empirical-item,
+.vip-content-empirical-card,
+.vip-content-weal-con > div,
+.vip-content .item {
+  background: var(--bg_color_L2) !important;
+  color: var(--text_color_L1) !important;
+  border: 1px solid rgba(163, 159, 237, 0.15) !important;
+}
+.vip-content-empirical p,
+.vip-content-empirical span,
+.vip-content-empirical div {
+  color: var(--text_color_L1) !important;
+}
+.vip-content-empirical .num,
+.vip-content-empirical .day {
+  color: var(--main-color) !important;
+}
+
+/* 5. Auth Pages (Register / Login / Forgot Password) Red Text Override */
+.resgister__container span[style*="red"],
+.resgister__container .privacy,
+.resgister__container .tip,
+.login__container .tip,
+.forget__container .tip {
+  color: var(--main-color) !important;
+}
+
+/* 6. WinGo Wallet Card Decorative Circle & Tips Modal Confirm Button */
+.Wallet__C-balance::before,
+.Wallet__C-balance::after,
+.Wallet__C-balance-l1::before,
+.Wallet__C-balance-l1::after {
+  opacity: 0.12 !important;
+}
+.van-dialog__confirm,
+.van-dialog__confirm .van-button__text,
+.dialog__container .confirm,
+button.confirm {
+  background: var(--main_gradient-color) !important;
+  color: #FFFFFF !important;
+}
+
+/* 7. WinGo Wallet Balance Card & Register Button Polish */
+.Wallet__C-balance {
+  background-image: none !important;
+  background-color: var(--bg_color_L2) !important;
+  color: var(--text_color_L1) !important;
+}
+.Wallet__C-balance-l2 > div,
+.Wallet__C-balance-l2 span {
+  color: var(--text_color_L2) !important;
+}

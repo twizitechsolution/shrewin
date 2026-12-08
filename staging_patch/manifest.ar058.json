@@ -1,0 +1,19 @@
+{
+	"manifest_version": 2,
+	"name": "Drim1",
+	"version": "1.2",
+	"display": "standalone",
+	"background_color": "#fff",
+	"description": "Drim1",
+	"icons": [
+		{
+			"src": "/webicon.png",
+			"sizes": "192x192"
+		},
+		{
+			"src": "/webicon.png",
+			"sizes": "512x512"
+		}
+	],
+	"start_url": "/#/"
+}

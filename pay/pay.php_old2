@@ -1,0 +1,124 @@
+<?php
+
+include 'db_connection.php';
+date_default_timezone_set('Asia/Kolkata'); // Set timezone to Asia/Kolkata
+// Logging function
+function log_message($message) {
+    $logEntry = date('Y-m-d H:i:s') . " - " . $message . PHP_EOL;
+    file_put_contents('logs/pay_deposit_' . date('Y-m-d') . '.log', $logEntry, FILE_APPEND);
+}
+
+// Check if the request is GET
+if ($_SERVER["REQUEST_METHOD"] == "GET") {
+    $amount = isset($_GET['amount']) ? trim($_GET['amount']) : '';
+    $userid = isset($_GET['uid']) ? trim($_GET['uid']) : '';
+    $tyid   = isset($_GET['tyid']) ? trim($_GET['tyid']) : '';
+
+    // Validate parameters
+    if (empty($userid) || empty($amount) || !is_numeric($amount)) {
+        header('Location: payment_status.php?status=closed');
+        exit();
+    }
+
+    // Sanitize inputs
+    $userid = $conn->real_escape_string($userid);
+    $amount = number_format((float)$amount, 2, '.', '');  // Ensure two decimal places
+
+    // Fetch user details
+    $sql = "SELECT mobile, email FROM shonu_subjects WHERE id = '$userid'";
+    $result = $conn->query($sql);
+
+    if ($result->num_rows > 0) {
+        $row = $result->fetch_assoc();
+        $user_mobile = $row['mobile'];
+        $user_email = !empty($row['email']) ? $row['email'] : 'user@domain.com';
+    } else {
+        die('User not found');
+    }
+
+    // Generate unique transaction number
+    $transactionNo = 'DDDDD' . time();
+    $method_name = 'Lpay';
+    $created_at = date('Y-m-d H:i:s');
+
+    // Insert into database
+    $insertSql = "INSERT INTO thevani 
+        (shonu, balakedara, motta, dharavahi, mula, payid, ullekha, duravani, ekikrtapavati, dinankavannuracisi, madari, pavatiaidi, sthiti) 
+        VALUES 
+        (NULL, '$userid', '$amount', '$transactionNo', '$method_name', '$tyid', 'random_ref_id', '$user_mobile', '$user_email', '$created_at', 1004, 2, 0)";
+
+    if ($conn->query($insertSql) === TRUE) {
+        $deposit_id = $conn->insert_id;
+    } else {
+        die('Error inserting deposit: ' . $conn->error);
+    }
+
+    // API Credentials
+    $merchantId = "LONDONGAMES";  // Ensure correct merchant ID
+    $merchantKey = "39a318c1a8d54530b58e330643f544bb";  // Replace with your real secret key
+
+    // API Request Parameters
+    $params = [
+        "merchantOrderNo" => $transactionNo,
+        "merchantId"      => $merchantId,
+        "amount"          => $amount,  // Ensure correct format "500.00"
+        "notifyUrl"       => "https://drim1.com/pay/callback.php",
+        "time"            => round(microtime(true) * 1000), // Current time in milliseconds
+    ];
+
+    // Step 1: Generate Signature
+    $signStr = buildSignStr($params, $merchantKey);
+    $params["sign"] = md5($signStr);
+
+    // Log signature
+    log_message("Raw Signature String: " . $signStr);
+    log_message("Generated Signature: " . $params["sign"]);
+
+    // Step 2: Send API Request
+    $jsonPayload = json_encode($params, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    $url = "https://api.order.ydfpay.com/payin/create";
+    $response = sendPostRequest($url, $jsonPayload);
+
+    // Debugging logs
+    log_message("Request Payload: " . $jsonPayload);
+    log_message("API Response: " . $response);
+
+    // Process API Response
+    $responseData = json_decode($response, true);
+    if ($responseData && isset($responseData['payUrl']) && !empty($responseData['payUrl'])) {
+        header("Location: " . $responseData['payUrl']);
+        exit();
+    } else {
+        die('Failed to create deposit: ' . json_encode($responseData));
+    }
+}
+
+/**
+ * Build Signature String (Lexicographically sorted key-value pairs)
+ */
+function buildSignStr($params, $key) {
+    ksort($params); // Sort by ASCII order (lexicographical)
+    $signStr = "";
+    foreach ($params as $k => $v) {
+        if ($v !== "" && $k !== "sign") { // Exclude empty values and existing sign key
+            $signStr .= "$k=$v&";
+        }
+    }
+    return $signStr . "key=" . $key; // Append secret key
+}
+
+/**
+ * Send POST Request to API
+ */
+function sendPostRequest($url, $payload) {
+    $ch = curl_init($url);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, ["Content-Type: application/json"]);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+    $response = curl_exec($ch);
+    curl_close($ch);
+    return $response;
+}
+
+?>

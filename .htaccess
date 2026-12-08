@@ -1,0 +1,9 @@
+RewriteEngine On
+RewriteRule ^web/config$ /web_config.php [L,QSA]
+RewriteRule ^api/Lottery/([A-Za-z0-9_]+)$ /apifolder/api/Lottery/$1.php [L,QSA]
+RewriteRule ^MotoRace/MotoRace_1M\.json$ /apifolder/api/Lottery/MotoRaceIssue.php [L,QSA]
+RewriteRule ^MotoRace/MotoRace_1M/GetHistoryIssuePage\.json$ /apifolder/api/Lottery/MotoRaceHistory.php [L,QSA]
+
+<IfModule mod_negotiation.c>
+    Options -MultiViews
+</IfModule>

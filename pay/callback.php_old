@@ -1,0 +1,99 @@
+<?php
+
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+date_default_timezone_set('Asia/Kolkata'); // Set timezone to Asia/Kolkata
+
+$timestamp = date('Y-m-d H:i:s'); // Current time
+include 'db_connection.php';
+
+$data = file_get_contents('php://input');
+file_put_contents('debug_log_new.txt', "Raw Input: $data\n", FILE_APPEND);
+$decodedData = json_decode($data, true);
+
+if ($decodedData === null) {
+    file_put_contents('debug_log.txt', "JSON Decode Error: " . json_last_error_msg() . "\n", FILE_APPEND);
+    header('Content-Type: application/json');
+    echo json_encode(['status' => 'error', 'message' => 'Invalid JSON input']);
+    exit();
+}
+
+if (!isset($decodedData['merchantOrderNo'], $decodedData['status'])) {
+    file_put_contents('debug_log.txt', "Missing required keys in input\n", FILE_APPEND);
+    header('Content-Type: application/json');
+    echo json_encode(['status' => 'error', 'message' => 'Invalid input']);
+    exit();
+}
+
+$orderNo = $conn->real_escape_string($decodedData['merchantOrderNo']);
+$returncode = $conn->real_escape_string($decodedData['status']);
+$transactionNo = $conn->real_escape_string($decodedData['reallyAmount']);
+
+file_put_contents('debug_log.txt', "[$timestamp] Received Callback - orderNo: $orderNo, returncode: $returncode, transactionNo: $transactionNo\n", FILE_APPEND);
+
+if (!is_numeric($returncode)) {
+    file_put_contents('notify_log.txt', "Invalid returncode for orderNo: $orderNo\n", FILE_APPEND);
+    exit();
+}
+
+$conn->begin_transaction();
+
+try {
+    $status = ($returncode === '10') ? '1' : '2';
+
+    $checkStatusSql = "SELECT sthiti FROM thevani WHERE dharavahi = '$orderNo'";
+    $result = $conn->query($checkStatusSql);
+
+    if ($result) {
+        $currentStatus = $result->fetch_assoc()['status'];
+        if ($currentStatus === '1') {
+            file_put_contents('notify_log.txt', "[$timestamp] Duplicate callback ignored for orderNo: $orderNo\n", FILE_APPEND);
+            exit();
+        }
+    }
+
+    $updateTransactionSql = "UPDATE thevani SET sthiti = '$status', dinankavannuracisi = NOW() WHERE dharavahi = '$orderNo'";
+    if (!$conn->query($updateTransactionSql)) {
+        file_put_contents('notify_log.txt', "[$timestamp] Failed to update transaction record: " . $conn->error);
+    }
+
+    if ($status === '1') {
+        $selectTransactionSql = "SELECT balakedara, motta FROM thevani WHERE dharavahi = '$orderNo'";
+        $result = $conn->query($selectTransactionSql);
+        if (!$result) {
+            file_put_contents('notify_log.txt', "[$timestamp] Failed to fetch transaction record: " . $conn->error);
+        }
+        $transaction = $result->fetch_assoc();
+
+        if ($transaction) {
+            $userId = $transaction['balakedara'];
+            $amount = $transaction['motta'];
+
+            $updateBalanceSql = "UPDATE shonu_kaichila SET motta = motta + $amount WHERE balakedara = $userId";
+            if (!$conn->query($updateBalanceSql)) {
+                file_put_contents('notify_log.txt', "[$timestamp] Failed to update user balance: " . $conn->error);
+            }
+        }
+    }
+
+    $conn->commit();
+
+    file_put_contents('notify_log.txt', "Payment status updated for orderNo: $orderNo to status: $status\n", FILE_APPEND);
+    echo json_encode(['status' => 'success']);
+    exit();
+
+} catch (Exception $e) {
+    $conn->rollback();
+
+    file_put_contents('notify_log.txt', "Error processing payment for orderNo: $orderNo - " . $e->getMessage() . "\n", FILE_APPEND);
+    echo json_encode(['status' => 'error', 'message' => 'Internal server error']);
+    exit();
+}
+
+header('Content-Type: application/json');
+echo json_encode(['status' => 'error', 'message' => 'Invalid input']);
+
+$conn->close();
+
+?>

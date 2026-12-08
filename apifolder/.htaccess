@@ -1,0 +1,22 @@
+# Enable URL rewriting
+RewriteEngine On
+
+# Redirect to PHP files if no directory exists
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.php -f
+RewriteRule ^(.*)$ $1.php [NC,L]
+
+# Catch-all fallback for webapi endpoints that are not yet created as standalone files
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} !\.php$
+RewriteCond %{REQUEST_FILENAME}\.php !-f
+RewriteRule ^api/webapi/(.*)$ api/webapi/fallback.php?endpoint=$1 [QSA,NC,L]
+
+# Set the server timezone
+SetEnv TZ Asia/Kolkata
+
+# Force HTTPS redirection
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-SSL} !on
+RewriteCond %{HTTP_HOST} ^(www\.)?apkafurniture\.store$ [NC]
+RewriteRule ^/?$ "https://drim1.com/" [R=301,L]

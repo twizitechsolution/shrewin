@@ -1,0 +1,221 @@
+<?php
+if (!defined('SECURE_ACCESS')) {
+    exit('Direct access not permitted.');
+}
+
+// Fetch active period ID
+try {
+    $stmt_active = $pdo->query("SELECT atadaaidi FROM `$table_current_period` ORDER BY kramasankhye DESC LIMIT 1");
+    $active_period = $stmt_active->fetch()['atadaaidi'] ?? 'N/A';
+
+    $stmt_manual = $pdo->query("SELECT sankhye FROM `$table_manual_result` WHERE `shonu` = '1'");
+    $manual_pred = $stmt_manual->fetch()['sankhye'] ?? 'NOT SET';
+} catch (\Exception $e) {
+    error_log("Error in pages/game-5d.php queries: " . $e->getMessage());
+    $active_period = 'Error';
+    $manual_pred = 'Error';
+}
+?>
+<div class="row g-4 mb-4">
+    <!-- Active Period & Timer Info -->
+    <div class="col-lg-6">
+        <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <span class="text-muted small fw-semibold text-uppercase tracking-wider"><?php echo $interval_title; ?> Status</span>
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <div>
+                        <small class="text-muted">Active Period ID</small>
+                        <h4 class="font-outfit fw-bold mt-1 text-indigo" id="activeperiodid"><?php echo $active_period; ?></h4>
+                        <input type="hidden" id="periodid" value="<?php echo $active_period; ?>">
+                    </div>
+                    <div class="text-end">
+                        <small class="text-muted">Countdown Clock</small>
+                        <h3 class="font-outfit fw-bold mt-1 text-warning" id="demo">00:00</h3>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="pt-3 border-top border-secondary border-opacity-10 d-flex justify-content-between align-items-center">
+                <span class="text-muted">Total Placed Bets</span>
+                <span class="fs-5 fw-bold text-success">₹<span id="tobet">0.00</span></span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Manual Controls Form -->
+    <div class="col-lg-6">
+        <div class="glass-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="font-outfit m-0">Manual Control prediction</h5>
+                <span class="badge <?php echo ($manual_pred === 'NOT SET') ? 'bg-secondary' : 'bg-success'; ?> py-2 px-3">
+                    Next: <?php echo $manual_pred; ?>
+                </span>
+            </div>
+            
+            <form action="<?php echo $url_submit_prediction; ?>" id="pre" method="POST" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
+                <div class="mb-3">
+                    <label for="next" class="form-label text-muted small fw-semibold">FORCE NEXT 5-DIGIT RESULT (E.G. 12345)</label>
+                    <input type="text" name="username" id="next" maxlength="5" class="form-control form-glass" placeholder="Enter exactly 5 digits" required>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" onclick="sub()" class="btn btn-indigo flex-grow-1 py-2">Confirm Result Control</button>
+                    <button type="button" onclick="unsetman()" class="btn btn-outline-secondary py-2">Unset Control</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Risk Analysis Tables -->
+<div class="row g-4 mb-4">
+    <!-- Live Bets Stream -->
+    <div class="col-lg-12">
+        <div class="glass-card p-4">
+            <h5 class="font-outfit mb-3">Live Bets Stream</h5>
+            <div class="table-responsive" style="max-height: 480px; overflow-y: auto;">
+                <table id="example2" class="table custom-table text-light align-middle" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Value</th>
+                            <th>Bet (₹)</th>
+                            <th>Mobile</th>
+                            <th>Balance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Streamed in dynamically via AJAX -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AJAX and Timer Scripts -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Initialize stats
+        wingoonetotal();
+
+        // 2-second AJAX polling
+        setInterval(function() { 
+            wingoonetotal();
+        }, 2000);
+
+        // Fetch Live Bets via DataTables AJAX
+        setInterval(function() {
+            $('#example2').DataTable({
+                "processing": false,
+                "serverSide": true,
+                "ajax": "<?php echo $url_live_bets; ?>",
+                "paging": true,
+                "lengthChange": false,
+                "searching": false,
+                "ordering": false,
+                "info": false,
+                "pageLength": 10,
+                "dom": 'lrtip',
+                "bDestroy": true
+            });
+        }, 3000);
+
+        // Fetch Server Clock & Start Timer
+        fetchServerTime()
+            .then(serverTime => {
+                startTimer(serverTime);
+            })
+            .catch(error => {
+                console.error('Timer error:', error);
+            });
+    });
+
+    function wingoonetotal() {
+        $.ajax({
+            type: "POST",
+            url: "<?php echo $url_total_bet; ?>",
+            success: function (html) {
+                document.getElementById("tobet").innerHTML = html;
+            }
+        });
+    }
+
+    function fetchServerTime() {
+        return fetch('servertime.php')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Server clock offline');
+                }
+                return response.json().then(data => data.serverTime);
+            });
+    }
+
+    function sub() {
+        var p = document.getElementById("next").value;
+        if (p === '') {
+            Swal.fire('Error', 'Please enter a 5-digit number', 'error');
+        } else if (/^\d{5}$/.test(p)) {
+            Swal.fire({
+                title: 'Confirm Result Control?',
+                text: "Are you sure you want to force the next 5D winning number to be " + p + "?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#6366f1',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'Yes, Force Result'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById("pre").submit();
+                }
+            });
+        } else {
+            Swal.fire('Error', 'Input must be exactly 5 numeric digits', 'error');
+        }
+    }
+
+    function resetman() {
+        $.ajax({
+            type: "POST",
+            data: { stat: "1" },
+            url: "<?php echo $url_reset_prediction; ?>",
+            success: function (html) {
+                Swal.fire('Success', 'Manual prediction reset. System returns to auto mode.', 'success').then(() => {
+                    location.reload();
+                });
+            }
+        });
+    }
+
+    function unsetman() {
+        resetman();
+    }
+
+    function startTimer(serverTime) {
+        const interval_seconds = <?php echo $interval_seconds; ?>;
+        var distance = interval_seconds - serverTime % interval_seconds;
+        var interval = setInterval(function () {
+            var minutes = Math.floor(distance / 60);
+            var seconds = ('0' + Math.floor(distance % 60)).slice(-2);
+            document.getElementById("demo").innerHTML = "0" + minutes + ":" + seconds;
+            
+            // Auto reload prediction cache when round changes
+            if (distance == (interval_seconds - 3)) {
+                resetman();
+            }
+            if (distance == (interval_seconds - 8)) {
+                location.reload();
+            }
+            
+            distance--;
+            if (distance < 0) {
+                clearInterval(interval);
+                fetchServerTime()
+                    .then(serverTime => {
+                        startTimer(serverTime);
+                    })
+                    .catch(err => console.error(err));
+            }
+        }, 1000);
+    }
+</script>

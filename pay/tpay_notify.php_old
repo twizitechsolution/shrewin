@@ -1,0 +1,228 @@
+<?php
+include("db_connection.php");
+
+// Create log directory if it doesn't exist
+if (!file_exists('logs')) {
+    mkdir('logs', 0755, true);
+}
+
+// Initialize logging function
+function log_message($message) {
+    $logEntry = date('Y-m-d H:i:s')." - ".$message.PHP_EOL;
+    file_put_contents('logs/gateway_withdrawal_'.date('Y-m-d').'.log', $logEntry, FILE_APPEND);
+    // Also output to console for immediate debugging
+    //echo $logEntry;
+}
+
+// Get raw input and log it
+$rawInput = file_get_contents('php://input');
+log_message("RAW INPUT: " . $rawInput);
+
+// Decode the JSON input
+$data = json_decode($rawInput, true);
+
+if (!$data) {
+    http_response_code(400);
+    log_message("INVALID JSON DATA");
+    die(json_encode(['status' => 'error', 'message' => 'Invalid JSON data']));
+}
+
+// Log all received data for debugging
+log_message("DECODED DATA:\n" . print_r($data, true));
+
+// Validate required fields
+$requiredFields = ['orderNo', 'transactionNo', 'returncode', 'memberCode'];
+$missingFields = array_diff($requiredFields, array_keys($data));
+if (!empty($missingFields)) {
+    http_response_code(400);
+    log_message("MISSING REQUIRED FIELDS: " . implode(', ', $missingFields));
+    die(json_encode(['status' => 'error', 'message' => 'Missing required fields']));
+}
+
+// Validate member code
+$memberCode = "174245815711813";
+if ($data['memberCode'] !== $memberCode) {
+    http_response_code(403);
+    log_message("INVALID MEMBER CODE: {$data['memberCode']} (Expected: $memberCode)");
+    die(json_encode(['status' => 'error', 'message' => 'Invalid member code']));
+}
+
+// Extract main fields
+$orderNo = $data['orderNo'];
+$transactionNo = $data['transactionNo'];
+$returncode = $data['returncode'];
+
+log_message("PROCESSING STARTED");
+log_message("Order No: $orderNo");
+log_message("Transaction No: $transactionNo");
+log_message("Return Code: $returncode");
+
+try {
+    
+    $query = "SELECT * FROM hintegedukolli WHERE dharavahi = ?";
+    $stmt = $conn->prepare($query);
+    $stmt->bind_param("s", $transactionNo);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    
+    if ($result->num_rows === 0) 
+    {
+        log_message("No rows found with dharavahi = $transactionNo");
+    } else 
+    {
+        //log_message("Rows found, proceeding with update..." );
+        $row = $result->fetch_assoc();
+        $balakedara = $row['balakedara'];
+        $amount     = $row['motta'];
+        $condition  = $row['sthiti'];
+        log_message("Balakedara value: " . $balakedara);
+    }
+
+// // 1. Backup current dharavahi to old_dharavahi
+// $backupSql1 = "UPDATE hintegedukolli SET old_dharavahi = ? WHERE dharavahi = ?";
+// $stmt = $conn->prepare($backupSql1);
+
+// if (!$stmt) {
+//     log_message("ERROR: Prepare failed for first query - " . $conn->error);
+// } else {
+//     $stmt->bind_param("ss", $orderNo, $orderNo);
+//     log_message("Executing SQL: " . str_replace("?", "'$orderNo'", $backupSql1));
+
+//     if (!$stmt->execute()) {
+//         log_message("BACKUP FAILED: " . $stmt->error);
+//     } else {
+//         log_message("BACKUP SUCCESS");
+//     }
+// }
+
+// // 2. Update dharavahi to transaction number
+// $backupSql2 = "UPDATE hintegedukolli SET dharavahi = ? WHERE old_dharavahi = ?";
+// $stmt = $conn->prepare($backupSql2);
+
+// if (!$stmt) {
+//     log_message("ERROR: Prepare failed for second query - " . $conn->error);
+// } else {
+//     $stmt->bind_param("ss", $transactionNo, $orderNo);
+//     log_message("Executing SQL: " . str_replace(["?", "?"], ["'$transactionNo'", "'$orderNo'"], $backupSql2));
+
+//     if (!$stmt->execute()) {
+//         log_message("UPDATE FAILED: " . $stmt->error);
+//     } else {
+//         log_message("UPDATE SUCCESS");
+//     }
+// }
+    
+//     if (!$stmt->execute()) {
+//         log_message("BACKUP FAILED: " . $stmt->error);
+//     }
+//     $backupCount = $stmt->affected_rows;
+//     log_message("BACKUP COMPLETE: $backupCount record(s) updated");
+
+    // 2. Determine status values
+    $statusMap = [
+        '00' => ['sthiti' => 1, 'tike' => 'Completed', 'remark' => 'Payment Completed!'],
+        '11' => ['sthiti' => 0, 'tike' => 'Applied', 'remark' => 'Payment processed with our partner Bank. Please Wait'],
+        '33' => ['sthiti' => 2, 'tike' => 'Rejected', 'remark' => 'Payment Failed try Again']
+    ];
+
+    if (!isset($statusMap[$returncode])) {
+        log_message("INVALID RETURN CODE: $returncode");
+    }
+
+    $status = $statusMap[$returncode];
+    //log_message("STATUS MAPPING: " . print_r($status, true));
+
+    $updateSql = "UPDATE hintegedukolli 
+                  SET sthiti = ?, 
+                      tike = ?, 
+                      remarks = ? 
+                  WHERE dharavahi = ?";
+
+    $stmt = $conn->prepare($updateSql);
+    
+    if (!$stmt) {
+        log_message("ERROR: Prepare failed - " . $conn->error);
+        die("Prepare failed: " . $conn->error);
+    }
+    
+    // Debug: Check the actual values
+    log_message("DEBUG: sthiti=" . $status['sthiti']);
+    log_message("DEBUG: tike=" . $status['tike']);
+    log_message("DEBUG: remarks=" . $status['remark']); // Changed from 'remark' to 'remarks'
+    log_message("DEBUG: transactionNo=" . $transactionNo);
+    
+    // Corrected bind_param - "isss" for 4 parameters (1 integer, 3 strings)
+    $stmt->bind_param("isss", 
+        $status['sthiti'], 
+        $status['tike'], 
+        $status['remark'],  // Make sure your array key matches
+        $transactionNo
+    );
+    
+    if (!$stmt->execute()) 
+    {
+        log_message("UPDATE FAILED: " . $stmt->error);
+        die("Execute failed: " . $stmt->error);
+    }
+    
+    $affectedRows = $stmt->affected_rows;
+    if ($affectedRows === 0) {
+        log_message("NO RECORDS UPDATED: Check if transactionNo exists in dharavahi column");
+    } else {
+        log_message("UPDATE SUCCESS: $affectedRows rows updated.");
+    } 
+    
+    if($status['sthiti'] == 2 && $condition ==  0)
+    {
+        log_message("Attempted to update balance::::----");
+
+        // Fetch current balance
+        $query = "SELECT motta FROM shonu_kaichila WHERE balakedara = ?";
+        $stmt = $conn->prepare($query);
+        $stmt->bind_param("i", $balakedara);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $row = $result->fetch_assoc();
+        
+        if (!$row) {
+            log_message("No record found for balakedara: $balakedara");
+        } else {
+            $balance = $row['motta'];
+            $new_balance = $balance + $amount;
+        
+            // Close previous statement before preparing a new one
+            $stmt->close();
+        
+            // Update balance
+            $backupSql2 = "UPDATE shonu_kaichila SET motta = ? WHERE balakedara = ?";
+            $stmt2 = $conn->prepare($backupSql2);
+            $stmt2->bind_param("di", $new_balance, $balakedara); // Use "di" if motta is a decimal
+            $stmt2->execute();
+        
+            if ($stmt2->affected_rows > 0) {
+                log_message("Balance Updated Successfully: " . $new_balance);
+            } else {
+                log_message("Balance update failed or no rows affected.");
+            }
+        
+            // Close the statement
+            $stmt2->close();
+        }
+    }
+    
+
+    log_message("UPDATE SUCCESS: $affectedRows record(s) modified");
+    log_message("NEW VALUES: dharavahi=$transactionNo, sthiti={$status['sthiti']}, tike={$status['tike']}");
+
+    // Return success response
+    log_message("PROCESSING COMPLETED SUCCESSFULLY");
+    echo "ok";
+} catch (Exception $e) {
+    http_response_code(500);
+    log_message("PROCESSING FAILED: " . $e->getMessage());
+    echo json_encode([
+        'status' => 'error',
+        'message' => $e->getMessage(),
+        'orderNo' => $orderNo ?? 'unknown'
+    ]);
+}
