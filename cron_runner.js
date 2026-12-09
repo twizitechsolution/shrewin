@@ -28,7 +28,7 @@ setInterval(() => {
   lastMin = min;
 
   // Every 1 minute
-  ['niyamitakelasa.php', 'niyamitakelasa_kemuru.php', 'niyamitakelasa_aidudi.php', 'ktrx.php', 'niyamitakelasa_moto.php'].forEach(runPhp);
+  ['niyamitakelasa.php', 'niyamitakelasa_kemuru.php', 'niyamitakelasa_aidudi.php', 'ktrx.php', 'niyamitakelasa_moto.php', 'watchpay_expire.php'].forEach(runPhp);
 
   // Every 3 minutes
   if (min % 3 === 0) {
@@ -37,7 +37,7 @@ setInterval(() => {
 
   // Every 5 minutes
   if (min % 5 === 0) {
-    ['niyamitakelasa_funf.php', 'niyamitakelasa_kemuru_funf.php', 'niyamitakelasa_aidudi_funf.php', 'ktrx5.php', 'watchpay_expire.php'].forEach(runPhp);
+    ['niyamitakelasa_funf.php', 'niyamitakelasa_kemuru_funf.php', 'niyamitakelasa_aidudi_funf.php', 'ktrx5.php'].forEach(runPhp);
   }
 
   // Every 10 minutes

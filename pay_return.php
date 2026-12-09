@@ -20,8 +20,9 @@ $mchOrderNo = trim((string)($_GET['order'] ?? $_GET['mch_order_no'] ?? $_GET['mc
 $dep = null;
 
 if ($mchOrderNo !== '') {
+    $nowIst = date('Y-m-d H:i:s');
     $stmt = $conn->prepare("
-        SELECT d.*, TIMESTAMPDIFF(MINUTE, d.created_at, NOW()) AS age_minutes,
+        SELECT d.*, TIMESTAMPDIFF(MINUTE, d.created_at, ?) AS age_minutes,
                u.mobile AS user_mobile, u.status AS user_status
         FROM `deposits` d
         LEFT JOIN `shonu_subjects` u ON u.id = d.user_id
@@ -29,7 +30,7 @@ if ($mchOrderNo !== '') {
         LIMIT 1
     ");
     if ($stmt) {
-        $stmt->bind_param('s', $mchOrderNo);
+        $stmt->bind_param('ss', $nowIst, $mchOrderNo);
         $stmt->execute();
         $dep = $stmt->get_result()->fetch_assoc();
         $stmt->close();

@@ -487,9 +487,11 @@ if (!function_exists('watchpay_create_order')) {
             return ['ok' => false, 'http_code' => 403, 'title' => 'Account Error', 'error' => 'User account not found or inactive.'];
         }
 
+        $cutoff = date('Y-m-d H:i:s', time() - 3600);
+
         // Anti-spam limit 1: Max 5 pending orders per user in the last 60 minutes
-        $stmtPending = $conn->prepare("SELECT COUNT(*) AS cnt FROM `deposits` WHERE `user_id` = ? AND `status` = 'pending' AND `created_at` >= (NOW() - INTERVAL 60 MINUTE)");
-        $stmtPending->bind_param('i', $userId);
+        $stmtPending = $conn->prepare("SELECT COUNT(*) AS cnt FROM `deposits` WHERE `user_id` = ? AND `status` = 'pending' AND `created_at` >= ?");
+        $stmtPending->bind_param('is', $userId, $cutoff);
         $stmtPending->execute();
         $pendingCnt = (int)($stmtPending->get_result()->fetch_assoc()['cnt'] ?? 0);
         $stmtPending->close();
@@ -499,8 +501,8 @@ if (!function_exists('watchpay_create_order')) {
         }
 
         // Anti-spam limit 2: Max 8 non-approved orders per user in the last 60 minutes
-        $stmtUnpaid = $conn->prepare("SELECT COUNT(*) AS cnt FROM `deposits` WHERE `user_id` = ? AND `status` <> 'approved' AND `created_at` >= (NOW() - INTERVAL 60 MINUTE)");
-        $stmtUnpaid->bind_param('i', $userId);
+        $stmtUnpaid = $conn->prepare("SELECT COUNT(*) AS cnt FROM `deposits` WHERE `user_id` = ? AND `status` <> 'approved' AND `created_at` >= ?");
+        $stmtUnpaid->bind_param('is', $userId, $cutoff);
         $stmtUnpaid->execute();
         $unpaidCnt = (int)($stmtUnpaid->get_result()->fetch_assoc()['cnt'] ?? 0);
         $stmtUnpaid->close();

@@ -15,6 +15,7 @@ if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
 
-// Set charset
+// Set charset and IST timezone
 $conn->set_charset('utf8mb4');
+@$conn->query("SET time_zone = '+05:30'");
 ?>
