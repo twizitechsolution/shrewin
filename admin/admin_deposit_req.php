@@ -11,6 +11,10 @@ if (!verify_csrf_token($token)) {
     exit;
 }
 
+// Manual deposit Approve/Reject is disabled (automated gateway verification only)
+echo "2";
+exit;
+
 // 1. Approve Recharge Flow
 if (isset($_POST['app'])) {
     $uid = $_POST['uid'];

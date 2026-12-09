@@ -7,7 +7,16 @@ if (!defined('SECURE_ACCESS')) {
     <!-- Pending Deposits Section -->
     <div class="col-12">
         <div class="glass-card p-4">
-            <h5 class="font-outfit mb-4">Pending Deposit Approvals</h5>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <h5 class="font-outfit m-0">Pending Deposit Approvals</h5>
+                <a href="watchpay_settings.php" class="btn btn-sm btn-outline-info">
+                    <i class="bi bi-gear me-1"></i>WatchPay Gateway Settings
+                </a>
+            </div>
+            <div class="alert alert-info py-2 small mb-4">
+                <i class="bi bi-shield-lock me-1"></i>
+                Manual deposit Approve/Reject is <strong>disabled</strong> (automated WatchPay gateway verification only).
+            </div>
             
             <div class="table-responsive">
                 <table id="pendingDepositsTable" class="table custom-table text-light align-middle" style="width:100%">
@@ -50,11 +59,11 @@ if (!defined('SECURE_ACCESS')) {
                                     <td><small class="text-muted"><?php echo xss_escape($row['dinankavannuracisi']); ?></small></td>
                                     <td>
                                         <div class="d-flex gap-2">
-                                            <button class="btn btn-sm btn-indigo" onclick="approveDeposit(<?php echo $row['shonu']; ?>, '<?php echo xss_escape($row['balakedara']); ?>', <?php echo $row['motta']; ?>, '<?php echo xss_escape($row['dinankavannuracisi']); ?>', '<?php echo xss_escape($row['ullekha']); ?>')">
-                                                <i class="bi bi-check-lg me-1"></i>Approve
+                                            <button class="btn btn-sm btn-secondary" disabled title="Manual approval disabled — automated WatchPay gateway verification only">
+                                                <i class="bi bi-lock me-1"></i>Approve (Locked)
                                             </button>
-                                            <button class="btn btn-sm btn-outline-danger" onclick="rejectDeposit(<?php echo $row['shonu']; ?>, '<?php echo xss_escape($row['balakedara']); ?>', <?php echo $row['motta']; ?>, '<?php echo xss_escape($row['ullekha']); ?>')">
-                                                <i class="bi bi-x-lg me-1"></i>Reject
+                                            <button class="btn btn-sm btn-outline-secondary" disabled title="Manual rejection disabled — automated WatchPay gateway verification only">
+                                                <i class="bi bi-lock me-1"></i>Reject (Locked)
                                             </button>
                                         </div>
                                     </td>

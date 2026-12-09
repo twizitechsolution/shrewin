@@ -37,7 +37,7 @@ setInterval(() => {
 
   // Every 5 minutes
   if (min % 5 === 0) {
-    ['niyamitakelasa_funf.php', 'niyamitakelasa_kemuru_funf.php', 'niyamitakelasa_aidudi_funf.php', 'ktrx5.php'].forEach(runPhp);
+    ['niyamitakelasa_funf.php', 'niyamitakelasa_kemuru_funf.php', 'niyamitakelasa_aidudi_funf.php', 'ktrx5.php', 'watchpay_expire.php'].forEach(runPhp);
   }
 
   // Every 10 minutes

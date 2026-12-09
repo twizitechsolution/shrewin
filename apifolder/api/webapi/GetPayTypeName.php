@@ -49,15 +49,34 @@
 					$sesresult = !empty($author) ? $conn->query($sesquery) : null;
 					$sesnum = ($sesresult && mysqli_num_rows($sesresult) == 1) ? 1 : 1;
 					if($sesnum == 1){
+						$inrQuick = [
+							['amount' => 100, 'giftValue' => 0],
+							['amount' => 300, 'giftValue' => 0],
+							['amount' => 500, 'giftValue' => 0],
+							['amount' => 1000, 'giftValue' => 0],
+							['amount' => 2000, 'giftValue' => 0],
+							['amount' => 3000, 'giftValue' => 0],
+							['amount' => 5000, 'giftValue' => 0],
+						];
+						$usdtQuick = [
+							['amount' => 10, 'giftValue' => 0],
+							['amount' => 20, 'giftValue' => 0],
+							['amount' => 50, 'giftValue' => 0],
+							['amount' => 100, 'giftValue' => 0],
+							['amount' => 300, 'giftValue' => 0],
+							['amount' => 500, 'giftValue' => 0],
+						];
+
 						$data['typelist'][0]['payID'] = 2;
 						$data['typelist'][0]['payTypeID'] = 0;
 						$data['typelist'][0]['payName'] = 'Wake UP-APP';
 						$data['typelist'][0]['paySysName'] = 'Online Pay';
 						$data['typelist'][0]['payNameUrl'] = 'https://ossimg.bdg123456.com/BDGWin/payNameIcon/payNameIcon_20240324160846bfy7.png';
 						$data['typelist'][0]['payNameUrl2'] = 'https://ossimg.bdg123456.com/BDGWin/payNameIcon/payNameIcon2_20240324160846gdbv.png';
-						$data['typelist'][0]['minPrice'] = 0;
-						$data['typelist'][0]['maxPrice'] = 0;
-						$data['typelist'][0]['scope'] = null;
+						$data['typelist'][0]['minPrice'] = 100;
+						$data['typelist'][0]['maxPrice'] = 50000;
+						$data['typelist'][0]['scope'] = '100|300|500|1000|2000|3000|5000';
+						$data['typelist'][0]['quickConfig'] = $inrQuick;
 						$data['typelist'][0]['typeName'] = 'Wake UP-APP';
 						$data['typelist'][0]['typeNameCode'] = 0;
 						$data['typelist'][0]['maxRechargeRifts'] = 0.00;
@@ -69,9 +88,10 @@
 						$data['typelist'][1]['paySysName'] = 'Online Pay';
 						$data['typelist'][1]['payNameUrl'] = 'https://ossimg.bdg123456.com/BDGWin/payNameIcon/payNameIcon_20240324160932wef3.png';
 						$data['typelist'][1]['payNameUrl2'] = 'https://ossimg.bdg123456.com/BDGWin/payNameIcon/payNameIcon2_20241001160501u7y2.png';
-						$data['typelist'][1]['minPrice'] = 0;
-						$data['typelist'][1]['maxPrice'] = 0;
-						$data['typelist'][1]['scope'] = null;
+						$data['typelist'][1]['minPrice'] = 100;
+						$data['typelist'][1]['maxPrice'] = 50000;
+						$data['typelist'][1]['scope'] = '100|300|500|1000|2000|3000|5000';
+						$data['typelist'][1]['quickConfig'] = $inrQuick;
 						$data['typelist'][1]['typeName'] = 'UPI-QRpay';
 						$data['typelist'][1]['typeNameCode'] = 0;
 						$data['typelist'][1]['maxRechargeRifts'] = 0.00;
@@ -81,12 +101,13 @@
 						$data['typelist'][2]['payID'] = 13;
 						$data['typelist'][2]['payTypeID'] = 0;
 						$data['typelist'][2]['payName'] = 'UPI-PayTM';
-						$data['typelist'][2]['paySysName'] = 'USDT';
+						$data['typelist'][2]['paySysName'] = 'Online Pay';
 						$data['typelist'][2]['payNameUrl'] = 'https://ossimg.bdg123456.com/BDGWin/payNameIcon/payNameIcon_20241001160501fwkx.png';
 						$data['typelist'][2]['payNameUrl2'] = 'https://ossimg.bdg123456.com/BDGWin/payNameIcon/payNameIcon2_20241001160501u7y2.png';
-						$data['typelist'][2]['minPrice'] = 0;
-						$data['typelist'][2]['maxPrice'] = 0;
-						$data['typelist'][2]['scope'] = null;
+						$data['typelist'][2]['minPrice'] = 100;
+						$data['typelist'][2]['maxPrice'] = 50000;
+						$data['typelist'][2]['scope'] = '100|300|500|1000|2000|3000|5000';
+						$data['typelist'][2]['quickConfig'] = $inrQuick;
 						$data['typelist'][2]['typeName'] = 'UPI-PayTM';
 						$data['typelist'][2]['typeNameCode'] = 9205;
 						$data['typelist'][2]['maxRechargeRifts'] = 0.00;
@@ -99,9 +120,10 @@
 						$data['typelist'][3]['paySysName'] = 'USDT';
 						$data['typelist'][3]['payNameUrl'] = 'https://ossimg.bdg123456.com/BDGWin/payNameIcon/payNameIcon_20240323192848q2ac.png';
 						$data['typelist'][3]['payNameUrl2'] = 'https://ossimg.bdg123456.com/BDGWin/payNameIcon/payNameIcon2_202403231928488r8t.png';
-						$data['typelist'][3]['minPrice'] = 0;
-						$data['typelist'][3]['maxPrice'] = 0;
-						$data['typelist'][3]['scope'] = null;
+						$data['typelist'][3]['minPrice'] = 10;
+						$data['typelist'][3]['maxPrice'] = 100000;
+						$data['typelist'][3]['scope'] = '10|20|50|100|300|500';
+						$data['typelist'][3]['quickConfig'] = $usdtQuick;
 						$data['typelist'][3]['typeName'] = 'USDT';
 						$data['typelist'][3]['typeNameCode'] = 9205;
 						$data['typelist'][3]['maxRechargeRifts'] = 0.02;

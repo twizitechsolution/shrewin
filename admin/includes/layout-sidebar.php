@@ -195,6 +195,16 @@ $curPage = basename($_SERVER['PHP_SELF']);
             </li>
 
             <li class="nav-item">
+                <a class="nav-link text-light d-flex align-items-center justify-content-between rounded-3 px-3 py-2 <?php echo ($curPage === 'watchpay_settings.php') ? 'active-menu' : 'hover-indigo'; ?>" href="watchpay_settings.php">
+                    <span class="d-flex align-items-center gap-2">
+                        <i class="mdi mdi-shield-check-outline fs-5 text-info"></i>
+                        <span class="fw-medium">WatchPay Gateway</span>
+                    </span>
+                    <span class="badge bg-info-subtle text-info rounded-pill" style="font-size: 0.65rem;">AUTO</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
                 <a class="nav-link text-light d-flex align-items-center justify-content-between rounded-3 px-3 py-2 <?php echo ($curPage === 'manage_withdraw.php') ? 'active-menu' : 'hover-indigo'; ?>" href="manage_withdraw.php">
                     <span class="d-flex align-items-center gap-2">
                         <i class="mdi mdi-arrow-up-bold-circle-outline fs-5 text-danger"></i>

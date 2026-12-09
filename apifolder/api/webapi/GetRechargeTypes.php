@@ -226,10 +226,17 @@ $existsInDemo = ($demoResult && $demoResult->num_rows > 0) ? 1 : 0;
 
 $type_1 = "manual";
 
-$pgResult = mysqli_query($conn, "SELECT value FROM tbl_pg WHERE status = '1' LIMIT 1");
-if ($pgResult && mysqli_num_rows($pgResult) > 0) {
-    $pgRow = mysqli_fetch_assoc($pgResult);
-    $type_1 = $pgRow['value'] ?? "manual";
+$wpRes = @$conn->query("SELECT setting_value FROM settings WHERE setting_key = 'watchpay_enabled' LIMIT 1");
+$wpEnabled = ($wpRes && $wpRes->num_rows > 0) ? (string)($wpRes->fetch_assoc()['setting_value'] ?? '0') : '0';
+
+if ($wpEnabled === '1') {
+    $type_1 = "gateway";
+} else {
+    $pgResult = mysqli_query($conn, "SELECT value FROM tbl_pg WHERE status = '1' LIMIT 1");
+    if ($pgResult && mysqli_num_rows($pgResult) > 0) {
+        $pgRow = mysqli_fetch_assoc($pgResult);
+        $type_1 = $pgRow['value'] ?? "manual";
+    }
 }
 
 $mode = ($type_1 === "gateway" && $existsInDemo == 0) ? "gateway" : "manual";
